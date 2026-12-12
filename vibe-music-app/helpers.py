@@ -3,7 +3,7 @@
   1. VIBES          the 4 vibes: colours and descriptions
   2. load_css()     adds style.css to the page
   3. predict()      photo in, vibe scores out (uses the team's model)
-  4. recommend()    picks songs from songs.csv
+  4. recommend()    picks songs from songs.csv (uses recommended.py + load_songs.py)
   5. show_song()    draws one song: title, YouTube video, buttons
   6. liked songs    saves and removes songs for the History page
 
@@ -121,31 +121,22 @@ def demo_scores(photo):
 # 4. Songs
 # ---------------------------------------------------------------------------
 def load_songs():
-    """Read songs.csv. Columns: title, artist, vibe, youtube_link (start_sec is optional)."""
-    if not SONGS_FILE.exists():
-        return pd.DataFrame(columns=["title", "artist", "vibe", "youtube_link"])
-    songs = pd.read_csv(SONGS_FILE)
-    songs.columns = songs.columns.str.strip().str.lower()
-    return songs.fillna("")                         # empty cells become ""
+    """Read songs.csv (done by the team's load_songs.py).
+    Columns: title, artist, youtube_link, vibes, energy (start_sec is optional)."""
+    import load_songs as songs_loader
+    return songs_loader.load_songs(SONGS_FILE).fillna("")   # empty cells become ""
 
 
 def recommend(vibes, how_many=5):
-    """Pick songs for the photo's vibes. Returns a list of song dictionaries."""
-    # If the team's recommender.py exists, use it.
-    if (APP_FOLDER / "recommender.py").exists():
-        import recommender
-        result = recommender.recommend(vibes, how_many)
-        return pd.DataFrame(result).fillna("").to_dict("records")
+    """Pick songs for the photo's vibes (done by the team's recommended.py).
+    Returns a list of song dictionaries: the main song first, then the others."""
+    import recommended
+    result = recommended.recommend(vibes, how_many)
 
-    # Otherwise: random songs from songs.csv that have the photo's top vibe.
-    top_vibe = list(vibes)[0]
-    songs = load_songs()
-    matching = songs[songs["vibe"].str.contains(top_vibe, case=False)]
-
-    if len(matching) == 0:
+    if not result:
         return [{"title": f"Demo song {i}", "artist": "Add songs to songs.csv"}
                 for i in range(1, how_many + 1)]
-    return matching.sample(min(how_many, len(matching))).to_dict("records")
+    return pd.DataFrame(result).fillna("").to_dict("records")
 
 
 def youtube_search_link(song):
