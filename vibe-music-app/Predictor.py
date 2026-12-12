@@ -6,9 +6,8 @@ import tensorflow as tf
 
 IMAGE_SIZE = (160, 160)
 
-
 def load_model(model_path, class_names_path):
-    """Memuat model Keras dan urutan nama kelas dari file JSON."""
+    """Load a Keras model and a sequence of class names from JSON."""
     model = tf.keras.models.load_model(model_path)
     with open(class_names_path, "r", encoding="utf-8") as f:
         class_names = json.load(f)
@@ -16,13 +15,13 @@ def load_model(model_path, class_names_path):
 
 
 def _resize_with_crop(image, target_size=IMAGE_SIZE):
-    """Melakukan center-crop sesuai rasio aspek lalu resize ke ukuran target."""
+    """Perform a center-crop according to the aspect ratio, then resize to the target dimensions."""
     rgb_image = ImageOps.exif_transpose(image).convert("RGB")
     target_w, target_h = target_size
     src_w, src_h = rgb_image.size
 
     if src_w <= 0 or src_h <= 0:
-        raise ValueError("Ukuran gambar tidak valid.")
+        raise ValueError("Invalid image size.")
 
     target_ratio = target_w / target_h
     src_ratio = src_w / src_h
@@ -42,15 +41,15 @@ def _resize_with_crop(image, target_size=IMAGE_SIZE):
 
 
 def prepare_image(image):
-    """Mengubah gambar Pillow menjadi array (1, 160, 160, 3) float32."""
+    """Convert a Pillow image into (1, 160, 160, 3) float32."""
     fitted = _resize_with_crop(image, IMAGE_SIZE)
-    # Rescaling (-1..1) sudah dilakukan di dalam model P4, jadi pertahankan skala 0..255
+    # Rescaling (-1..1) has been implemented within the P4 model, so keep the 0-255 scale.
     arr = np.asarray(fitted, dtype=np.float32)
     return np.expand_dims(arr, axis=0)
 
 
 def predict_vibes(model, class_names, image):
-    """Memprediksi probabilitas vibe (0.0 - 1.0) dan mengurutkan dari terbesar."""
+    """Predict the vibe probability from scale 0.0 – 1.0 and sorting it from highest to lowest"""
     batch = prepare_image(image)
     probs = model.predict(batch, verbose=0)[0]
 
@@ -63,8 +62,10 @@ def predict_vibes(model, class_names, image):
 
 
 if __name__ == "__main__":
+    import sys
+
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    # Cek lokasi file sesuai struktur repo (misalnya models/ atau folder yang sama)
+    # Look for the model in models/ first, then in this folder
     model_file = os.path.join(base_dir, "models", "vibe_model.keras")
     labels_file = os.path.join(base_dir, "models", "class_names.json")
 
@@ -73,9 +74,36 @@ if __name__ == "__main__":
     if not os.path.exists(labels_file):
         labels_file = os.path.join(base_dir, "class_names.json")
 
-    sample_path = os.path.join(base_dir, "sample.jpg")
-    if os.path.exists(model_file) and os.path.exists(labels_file) and os.path.exists(sample_path):
-        loaded_model, loaded_classes = load_model(model_file, labels_file)
-        with Image.open(sample_path) as img:
-            output = predict_vibes(loaded_model, loaded_classes, img)
-        print("Prediksi:", output)
+    if not os.path.exists(model_file) or not os.path.exists(labels_file):
+        print("vibe_model.keras / class_names.json not found. Run train_model.py first.")
+        sys.exit(1)
+
+    loaded_model, loaded_classes = load_model(model_file, labels_file)   # load once
+
+    def test_photo(photo_path):
+        """Predict one photo and print the result."""
+        photo_path = photo_path.strip().strip('"')     # allow "Copy as path" quotes
+        if not os.path.isfile(photo_path):
+            print(f"Photo not found: {photo_path}")
+            return
+        try:
+            with Image.open(photo_path) as img:
+                output = predict_vibes(loaded_model, loaded_classes, img)
+        except Exception as error:
+            print(f"Could not read {photo_path}: {error}")
+            return
+        top_vibe = next(iter(output))
+        print(f"{os.path.basename(photo_path)} -> {top_vibe} ({output[top_vibe]:.0%})   {output}")
+
+    if len(sys.argv) > 1:
+        # e.g. python Predictor.py photo1.jpg photo2.jpg
+        for path in sys.argv[1:]:
+            test_photo(path)
+    else:
+        # no photo given: keep asking until an empty line
+        print("Paste a photo path and press Enter (empty line to quit).")
+        while True:
+            path = input("Photo: ")
+            if path.strip() == "":
+                break
+            test_photo(path)
