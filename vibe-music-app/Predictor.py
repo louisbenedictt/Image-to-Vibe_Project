@@ -93,7 +93,9 @@ if __name__ == "__main__":
             print(f"Could not read {photo_path}: {error}")
             return
         top_vibe = next(iter(output))
-        print(f"{os.path.basename(photo_path)} -> {top_vibe} ({output[top_vibe]:.0%})   {output}")
+        print(f"\n{os.path.basename(photo_path)} -> {top_vibe.capitalize()}")
+        for vibe, score in output.items():            # scores are 0..1, show them as %
+            print(f"  {vibe:<7} {score:6.1%}")
 
     if len(sys.argv) > 1:
         # e.g. python Predictor.py photo1.jpg photo2.jpg
