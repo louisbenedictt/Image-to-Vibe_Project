@@ -1,22 +1,22 @@
-"History page: the songs the user liked."
+# History page: the songs the user liked
 import streamlit as st
 
 import helpers
 from helpers import VIBES
 
 st.title("History")
-st.write("Revisit the songs you liked on VibeLens.")
+st.write("Revisit the songs you liked on VibeLens")
 
 liked = st.session_state.liked
 if len(liked) == 0:
-    st.info("No liked songs yet. Press Like on the Explore page and they will show up here.")
+    st.info("No liked songs yet. Press Like on the Explore page and they will show up here")
     st.stop()
 
 # Filter buttons: All/Party/Rainy/Sunset/Nature
 options = ["All"] + [v["name"] for v in VIBES.values()]
 choice = st.segmented_control("Show", options, default="All")
 
-st.write(f"You have liked **{len(liked)}** songs.")
+st.write(f"You have liked **{len(liked)}** songs")
 
 for song in reversed(liked):
     vibe = VIBES.get(song["vibe"], {"name": "Other"})
