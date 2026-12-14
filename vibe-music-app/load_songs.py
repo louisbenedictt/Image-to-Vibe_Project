@@ -7,6 +7,8 @@ Two jobs:
 
 librosa and scikit-learn are only needed for job 1, so they are imported
 inside build_songs(). The app can read songs.csv without them installed.
+
+AI disclosure: restructured with help from Claude (Anthropic) for the app, based on the team's original script; reviewed by the team.
 """
 import os
 import warnings
