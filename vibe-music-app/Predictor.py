@@ -61,6 +61,7 @@ def predict_vibes(model, class_names, image):
     return dict(sorted(result.items(), key=lambda item: item[1], reverse=True))
 
 
+# Photo test below written with help from Claude (Anthropic), reviewed by the team.
 if __name__ == "__main__":
     import sys
 

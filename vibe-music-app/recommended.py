@@ -5,6 +5,8 @@ The Explore page shows the first song as the main song and the rest under
 "More songs for you".
 
 Test it on its own:  python recommended.py party
+
+AI disclosure: restructured with help from Claude (Anthropic) for the app, based on the team's original script; reviewed by the team.
 """
 from load_songs import load_songs
 

@@ -1,0 +1,11 @@
+streamlit
+tensorflow
+pillow
+pandas
+numpy
+matplotlib
+# only needed to rebuild songs.csv (python load_songs.py)
+librosa
+scikit-learn
+# only needed for check_images.py
+imagehash

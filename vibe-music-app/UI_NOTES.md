@@ -17,27 +17,24 @@ vibe-music-app/
 └── .streamlit/config.toml  colours + font of the whole app
 ```
 
-Put `Predictor.py`, `vibe_model.keras`, `class_names.json` and `songs.csv` in the same folder.
-Until they are there, the app runs in demo mode with made-up scores.
+The app also needs `Predictor.py`, `vibe_model.keras`, `class_names.json`, `songs.csv`,
+`recommended.py` and `load_songs.py` in the same folder.
+If the model is missing, the app runs in demo mode with made-up scores.
 
 ## Run
 
 ```
-pip install streamlit tensorflow pillow pandas
+pip install -r requirements.txt
 streamlit run main.py
 ```
 
 ## songs.csv
 
-| Column | Needed? | Example |
-|---|---|---|
-| `title` | yes | Golden Hour |
-| `artist` | yes | JVKE |
-| `vibe` | yes | `sunset` (several: `sunset;nature`) |
-| `youtube_link` | for the video | `https://www.youtube.com/watch?v=...` |
-| `start_sec` | no | `45` (start the video at the chorus) |
+Made by `load_songs.py`. Columns: `title`, `artist`, `youtube_link`, `vibes`, `energy`
+(`start_sec` is optional: where the video starts, in seconds).
 
-If the team writes `recommender.py` with `recommend(vibes, how_many)`, the app uses it automatically.
+`helpers.recommend()` calls `recommended.recommend(vibes, how_many)`, which reads
+`songs.csv` through `load_songs.load_songs()` and returns the main song first.
 
 ## Streamlit features used
 
