@@ -44,7 +44,7 @@ for column, vibe in zip(columns, VIBES.values()):
         st.markdown(
             f"""
             <div class="vibe-card" style="background: linear-gradient(135deg, {start}, {end})">
-                <h3>{vibe['name']}</h3>
+                <div style="font-size: 1.5rem; font-weight: 700; color: white;">{vibe['name']}</div>
             </div>
             """,
             unsafe_allow_html=True,
