@@ -1,14 +1,3 @@
-"""Code shared by all VibeLens pages.
-
-  1. VIBES          the 4 vibes: colours and descriptions
-  2. load_css()     adds style.css to the page
-  3. predict()      photo in, vibe scores out (uses the team's model)
-  4. recommend()    picks songs from songs.csv (uses recommended.py + load_songs.py)
-  5. show_song()    draws one song: title, YouTube video, buttons
-  6. liked songs    saves and removes songs for the History page
-
-AI disclosure: written with help from Claude (Anthropic), reviewed by the team.
-"""
 import json
 import random
 from datetime import datetime
@@ -17,87 +6,69 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-# File paths start from this file's folder, so the app works from anywhere.
+# Setup
 APP_FOLDER = Path(__file__).parent
 MODEL_FILE = APP_FOLDER / "vibe_model.keras"
 CLASS_NAMES_FILE = APP_FOLDER / "class_names.json"
 SONGS_FILE = APP_FOLDER / "songs.csv"
 HISTORY_FILE = APP_FOLDER / "user_data" / "history.json"
 
-
-# ---------------------------------------------------------------------------
-# 1. The 4 vibes (colours from our Figma design)
-# ---------------------------------------------------------------------------
+# 4 vibes design and description
 VIBES = {
     "party": {
         "name": "Party",
         "colors": ("#8a00ff", "#d6a6ff"),
-        "description": "Crowds, concerts, neon lights and people dancing.",
-        "music": "Upbeat, high-energy songs with a strong beat.",
+        "description": "Crowds, concerts, neon lights, and people dancing",
+        "music": "Upbeat and high energy songs",
     },
     "rainy": {
         "name": "Rainy",
         "colors": ("#1619c0", "#4185a0"),
-        "description": "Grey skies, wet windows and a quiet coffee by the glass.",
-        "music": "Soft, mellow songs for staying in and thinking.",
+        "description": "Grey skies, wet windows, and raindrops",
+        "music": "Ballad, mellow, and pensive songs",
     },
     "sunset": {
         "name": "Sunset",
         "colors": ("#ff5500", "#ffd400"),
-        "description": "Golden hour, orange skies, the beach or a road trip.",
-        "music": "Warm, chill songs with an easy groove.",
+        "description": "Golden hour, orange skies, and sunsets",
+        "music": "Warm, chill, and soothing songs",
     },
     "nature": {
         "name": "Nature",
         "colors": ("#0d5c13", "#79db6e"),
-        "description": "Forests, mountains, rivers and open daylight.",
-        "music": "Calm, acoustic songs that leave room to breathe.",
+        "description": "Forests, mountains, and open daylight",
+        "music": "Calm, relaxing acoustic songs",
     },
 }
 
-
-# ---------------------------------------------------------------------------
-# 2. CSS
-# ---------------------------------------------------------------------------
+# Loading CSS styles for the pages
 def load_css():
-    """Read style.css and add it to the page."""
     css = (APP_FOLDER / "style.css").read_text(encoding="utf-8")
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
-
 def vibe_banner(vibe, text):
-    """A box filled with the vibe's colours (the .vibe-banner style is in style.css)."""
+    # box with the unique colours for each vibe
     start, end = VIBES[vibe]["colors"]
     st.markdown(
-        f'<div class="vibe-banner" style="background: linear-gradient(120deg, {start}, {end})">'
-        f"{text}</div>",
-        unsafe_allow_html=True,
+        f'<div class="vibe-banner" style="background: linear-gradient(120deg, {start}, {end})" > {text}</div>', unsafe_allow_html=True
     )
 
-
-# ---------------------------------------------------------------------------
-# 3. Predicting the vibe of a photo
-# ---------------------------------------------------------------------------
+# Predicting vibe from the photo
 def model_is_ready():
-    """True when Predictor.py and vibe_model.keras are in the app folder."""
+    # True when Predictor.py and vibe_model.keras are in the app folder
     return (APP_FOLDER / "Predictor.py").exists() and MODEL_FILE.exists()
 
-
-@st.cache_resource  # load the model only once, because TensorFlow is slow to load
+@st.cache_resource  # load the model only once
 def load_model():
     import Predictor
     return Predictor.load_model(str(MODEL_FILE), str(CLASS_NAMES_FILE))
 
-
 def predict(photo):
-    """Return the vibe scores of a photo in percent, highest first.
-
-    photo is a PIL image. Example result: {"sunset": 80.0, "nature": 12.0, ...}
-    """
+    # Return the vibe scores of a photo in %
     if model_is_ready():
-        import Predictor
+        import Predictor # Uses function from the Predictor.py file 
         model, class_names = load_model()
-        scores = Predictor.predict_vibes(model, class_names, photo)   # values from 0 to 1
+        scores = Predictor.predict_vibes(model, class_names, photo)
     else:
         scores = demo_scores(photo)
 
@@ -105,62 +76,53 @@ def predict(photo):
     for vibe, score in scores.items():
         percents[vibe.lower()] = float(score) * 100
 
-    # Sort by score, biggest first.
+    # Sort by score, in descending order
     return dict(sorted(percents.items(), key=lambda item: item[1], reverse=True))
 
-
 def demo_scores(photo):
-    """Made-up scores so we can test the app before the model is finished."""
-    random.seed(photo.width * photo.height)         # same photo -> same scores
+    # Made up scores
+    random.seed(photo.width * photo.height) # same photo -> same scores
     numbers = [random.random() ** 3 for _ in VIBES]
     total = sum(numbers)
     return {vibe: number / total for vibe, number in zip(VIBES, numbers)}
 
-
-# ---------------------------------------------------------------------------
-# 4. Songs
-# ---------------------------------------------------------------------------
+# Pick the songs for each vibe
 def load_songs():
-    """Read songs.csv (done by the team's load_songs.py).
-    Columns: title, artist, youtube_link, vibes, energy (start_sec is optional)."""
+    # read songs.csv from the load_songs.py file
     import load_songs as songs_loader
-    return songs_loader.load_songs(SONGS_FILE).fillna("")   # empty cells become ""
-
+    return songs_loader.load_songs(SONGS_FILE).fillna("")
 
 def recommend(vibes, how_many=5):
-    """Pick songs for the photo's vibes (done by the team's recommended.py).
-    Returns a list of song dictionaries: the main song first, then the others."""
+    # pick songs for the photo's vibes from recommended.py file
+    # returns a list of song (main song first, then the others (shuffled))
     import recommended
     result = recommended.recommend(vibes, how_many)
 
-    if not result:
+    if not result: # Placeholder if the result will not be shown
         return [{"title": f"Demo song {i}", "artist": "Add songs to songs.csv"}
                 for i in range(1, how_many + 1)]
+        
     return pd.DataFrame(result).fillna("").to_dict("records")
 
-
 def youtube_search_link(song):
-    """A YouTube search for the song, used when songs.csv has no link."""
+    # alternative for songs that do not have link
     words = f"{song['title']} {song['artist']}".replace(" ", "+")
     return "https://www.youtube.com/results?search_query=" + words
 
-
-# ---------------------------------------------------------------------------
-# 5. Showing one song
-# ---------------------------------------------------------------------------
+# Showing one song
 def show_song(song, vibe, key, autoplay=False):
-    """Title, artist, YouTube video and the Open / Like buttons for one song."""
+    # show title, artist, and the YouTube video with its link of the song and the like button to the History Page  
     st.subheader(song["title"])
     st.caption(song["artist"])
 
     link = song.get("youtube_link", "")
     if link:
-        start = int(song.get("start_sec") or 0)     # where the video starts, in seconds
+        start = int(song.get("start_sec") or 30) # automatically starting the YouTube video (not fix)
         st.video(link, start_time=start, autoplay=autoplay)
     else:
-        st.info("No YouTube link for this song yet.")
+        st.info("No YouTube link for this song yet")
 
-    col1, col2 = st.columns(2)
+    col1, col2 = st.columns(2) # Creating the buttons
     with col1:
         st.link_button("Open on YouTube", link or youtube_search_link(song),
                        icon=":material/open_in_new:", width="stretch")
@@ -168,35 +130,27 @@ def show_song(song, vibe, key, autoplay=False):
         label = "Liked" if is_liked(song) else "Like"
         if st.button(label, key=key, width="stretch"):
             toggle_like(song, vibe)
-            st.rerun()                              # redraw so the heart changes
+            st.rerun() # redraw so the like changes
 
-
-# ---------------------------------------------------------------------------
-# 6. Liked songs (saved in user_data/history.json)
-# ---------------------------------------------------------------------------
+# Liked songs (saves and removes songs for the History page)
 def load_liked():
-    """Read the liked songs from history.json. Returns a list of song dictionaries."""
     if HISTORY_FILE.exists():
         return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
     return []
-
 
 def save_liked():
     HISTORY_FILE.parent.mkdir(exist_ok=True)
     HISTORY_FILE.write_text(json.dumps(st.session_state.liked, indent=2), encoding="utf-8")
 
-
 def song_id(song):
     return f"{song['title']} - {song['artist']}"
-
 
 def is_liked(song):
     liked_ids = [song_id(s) for s in st.session_state.liked]
     return song_id(song) in liked_ids
 
-
 def toggle_like(song, vibe):
-    """Like the song if it is not liked yet, otherwise remove it."""
+    # like the song if it is not liked yet, otherwise use remove button in the History Page
     if is_liked(song):
         st.session_state.liked = [s for s in st.session_state.liked if song_id(s) != song_id(song)]
     else:
