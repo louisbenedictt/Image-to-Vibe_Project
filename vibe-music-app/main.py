@@ -32,4 +32,4 @@ page.run()
 
 # Footer on every page
 st.divider()
-st.caption("VibeLens · AIT102 Python & TensorFlow group project · Xiamen University Malaysia")
+st.caption("VibeLens - AIT102 Python & TensorFlow Programming Project - Xiamen University Malaysia")
