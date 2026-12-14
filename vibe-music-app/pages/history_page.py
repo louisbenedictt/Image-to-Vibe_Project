@@ -1,4 +1,4 @@
-"""History page: the songs the user liked."""
+"History page: the songs the user liked."
 import streamlit as st
 
 import helpers
@@ -12,16 +12,16 @@ if len(liked) == 0:
     st.info("No liked songs yet. Press Like on the Explore page and they will show up here.")
     st.stop()
 
-# Filter buttons: All / Party / Rainy / Sunset / Nature
+# Filter buttons: All/Party/Rainy/Sunset/Nature
 options = ["All"] + [v["name"] for v in VIBES.values()]
 choice = st.segmented_control("Show", options, default="All")
 
 st.write(f"You have liked **{len(liked)}** songs.")
 
-for song in reversed(liked):  # newest first
+for song in reversed(liked):
     vibe = VIBES.get(song["vibe"], {"name": "Other"})
     if choice not in (None, "All") and vibe["name"] != choice:
-        continue  # skip songs that don't match the filter
+        continue
 
     with st.container(border=True):
         col1, col2, col3, col4 = st.columns([3, 1.5, 1.5, 1], vertical_alignment="center")

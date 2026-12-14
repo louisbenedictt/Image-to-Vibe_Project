@@ -1,9 +1,8 @@
-"""Home page: what VibeLens does, the 4 vibes, tools used and about us."""
+"Home page: Introduction to the system and features"
 import streamlit as st
-
 from helpers import VIBES
 
-# ----- Hero banner (its moving colours are in style.css) -----
+# Hero Banner
 st.markdown(
     """
     <div class="hero">
@@ -14,13 +13,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.write("")  # a bit of empty space
+st.write("")
 left, middle, right = st.columns([2, 1, 2])
 with middle:
     if st.button("Get started", type="primary", icon=":material/arrow_forward:", width="stretch"):
         st.switch_page("pages/detect_page.py")
 
-# ----- How it works: 3 steps side by side -----
+# How it works
 st.header("How it works")
 
 steps = [
@@ -35,7 +34,7 @@ for column, (title, text) in zip(columns, steps):
             st.subheader(title)
             st.write(text)
 
-# ----- The 4 vibes: a coloured card each -----
+# Supported Vibes
 st.header("Supported vibes")
 
 columns = st.columns(4)
@@ -54,15 +53,15 @@ for column, vibe in zip(columns, VIBES.values()):
             st.write(vibe["description"])
             st.caption(vibe["music"])
 
-# ----- Tools we used -----
+# Tools 
 st.header("This project uses")
 
 tools = [
     ("Python", "The language for the whole app"),
+    ("Ms.Excel", "To collect song list and the dataset"),
     ("TensorFlow", "Trains the MobileNetV2 vibe model"),
     ("Streamlit", "Turns our Python code into a website"),
     ("Figma", "Where we designed the UI"),
-    ("Claude AI", "Helped write and review the UI code"),
 ]
 columns = st.columns(len(tools))
 for column, (name, text) in zip(columns, tools):
@@ -71,7 +70,7 @@ for column, (name, text) in zip(columns, tools):
             st.markdown(f"**{name}**")
             st.caption(text)
 
-# ----- About us -----
+# About Us
 st.header("About us")
 st.write(
     "VibeLens is our AIT102 Python & TensorFlow group project at Xiamen University "

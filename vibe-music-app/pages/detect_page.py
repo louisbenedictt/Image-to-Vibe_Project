@@ -1,4 +1,4 @@
-"""Detect Vibe page: upload a photo and see how much of each vibe it has."""
+"Detect Vibe: Page to upload a photo and see how much of each vibe it has"
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
@@ -8,16 +8,14 @@ from helpers import VIBES
 st.title("Detect your photo's vibe")
 st.write("Upload a photo and our TensorFlow model will tell you its mood.")
 
-left, right = st.columns(2, gap="large")
+Uploading_Photo, Vibes_Result = st.columns(2, gap="large")
 
-# ----- Left side: upload the photo -----
-with left:
+# Upload the photo
+with Uploading_Photo:
     uploaded = st.file_uploader("Choose a photo", type=["jpg", "jpeg", "png"])
 
     if uploaded is not None:
         old_result = st.session_state.result
-        # Streamlit runs this file again after every click,
-        # so we only analyse the photo when it is a NEW one.
         if old_result is None or old_result["file_id"] != uploaded.file_id:
             try:
                 photo = Image.open(uploaded)
@@ -29,7 +27,7 @@ with left:
                 vibes = helpers.predict(photo)
                 songs = helpers.recommend(vibes)
 
-            # Save everything so the Explore page can use it too.
+            # Save everything for Explore page needs
             st.session_state.result = {
                 "file_id": uploaded.file_id,
                 "photo": uploaded.getvalue(),
@@ -41,8 +39,8 @@ with left:
     if result is not None:
         st.image(result["photo"], width="stretch")
 
-# ----- Right side: the results -----
-with right:
+# Result
+with Vibes_Result:
     if result is None:
         st.info("Upload a photo on the left to see its vibe.")
     else:
