@@ -98,7 +98,7 @@ def recommend(vibes, how_many=5):
     import recommended
     result = recommended.recommend(vibes, how_many)
 
-    if not result: # Placeholder if the result will not be shown
+    if not result: # Placeholder if the result is none
         return [{"title": f"Demo song {i}", "artist": "Add songs to songs.csv"}
                 for i in range(1, how_many + 1)]
         
@@ -117,7 +117,7 @@ def show_song(song, vibe, key, autoplay=False):
 
     link = song.get("youtube_link", "")
     if link:
-        start = int(song.get("start_sec") or 30) # automatically starting the YouTube video (not fix)
+        start = int(song.get("start_sec") or 30) # automatically starting the YouTube video
         st.video(link, start_time=start, autoplay=autoplay)
     else:
         st.info("No YouTube link for this song yet")
@@ -150,7 +150,7 @@ def is_liked(song):
     return song_id(song) in liked_ids
 
 def toggle_like(song, vibe):
-    # like the song if it is not liked yet, otherwise use remove button in the History Page
+    # like the song if it is not liked yet, otherwise use remove button in the History Page to un-like the song
     if is_liked(song):
         st.session_state.liked = [s for s in st.session_state.liked if song_id(s) != song_id(song)]
     else:
