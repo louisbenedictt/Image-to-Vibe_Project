@@ -86,12 +86,6 @@ def demo_scores(photo):
     total = sum(numbers)
     return {vibe: number / total for vibe, number in zip(VIBES, numbers)}
 
-# Pick the songs for each vibe
-def load_songs():
-    # read songs.csv from the load_songs.py file
-    import load_songs as songs_loader
-    return songs_loader.load_songs(SONGS_FILE).fillna("")
-
 def recommend(vibes, how_many=5):
     # pick songs for the photo's vibes from recommended.py file
     # returns a list of song (main song first, then the others (shuffled))
