@@ -39,11 +39,6 @@
 .vibe-card:hover {
     transform: translateY(-8px) scale(1.03);
 }
-.vibe-card h3 {
-    color: white;
-    margin: 0;
-    padding: 0;
-}
 
 /* Coloured box in the explore pages */
 .vibe-banner {
