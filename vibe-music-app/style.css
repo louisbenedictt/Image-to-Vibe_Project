@@ -1,15 +1,13 @@
-/* VibeLens styles.
-   Colours and the font of Streamlit's own widgets are set in .streamlit/config.toml.
-   This file only styles our own boxes: .hero, .vibe-card and .vibe-banner. */
+/* VibeLens styles. */
 
-/* ---- Big banner at the top of the Home page ---- */
+/* Big banner at the top of the Home page */
 .hero {
     padding: 4.5rem 2rem;
     border-radius: 28px;
     text-align: center;
     background: linear-gradient(120deg, #8a00ff, #ff5500, #1619c0, #0d5c13);
     background-size: 300% 300%;
-    animation: moving-colours 14s ease infinite;   /* the colours slowly move */
+    animation: moving-colours 14s ease infinite;
 }
 .hero h1 {
     color: white;
@@ -28,7 +26,7 @@
     100% { background-position: 0% 50%; }
 }
 
-/* ---- One coloured card per vibe (Home page) ---- */
+/* Card per vibe in the home page */
 .vibe-card {
     height: 180px;
     border-radius: 22px;
@@ -39,7 +37,7 @@
     transition: transform 0.25s;
 }
 .vibe-card:hover {
-    transform: translateY(-8px) scale(1.03);     /* lifts up when the mouse is over it */
+    transform: translateY(-8px) scale(1.03);
 }
 .vibe-card h3 {
     color: white;
@@ -47,7 +45,7 @@
     padding: 0;
 }
 
-/* ---- Coloured box with the photo's vibe (Detect + Explore pages) ---- */
+/* Coloured box in the explore pages */
 .vibe-banner {
     padding: 1.2rem;
     border-radius: 18px;
