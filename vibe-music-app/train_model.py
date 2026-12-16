@@ -31,7 +31,7 @@ def Build_Model():
     base_model = tf.keras.applications.MobileNetV2(
         input_shape=IMAGE_SIZE + (3,),
         include_top=False, # removes MobileNetV2's last layer (ImageNet's labels)
-        weights="imagenet" # loads what it has learned from InageNet
+        weights="imagenet" # loads what it has learned from ImageNet
     )
     base_model.trainable=False # freezes MobileNetV2's params, only trains new layer
     
@@ -45,7 +45,7 @@ def Build_Model():
         base_model, # turns the photo into 5 x 5 x 1280 feature numbers
         tf.keras.layers.GlobalAveragePooling2D(), # averaging fits since vibe is about the whole scene
         tf.keras.layers.Dropout(0.2), # randomly ignore 20% of the 1280 numbers so less memorising
-        tf.keras.layers.Dense(len(CLASS_NAMES), activation="softmax") # only layers that learns, 4 percentages (from CLASS_NAMES) that add up to 100%
+        tf.keras.layers.Dense(len(CLASS_NAMES), activation="softmax") # only last layer to be trained, 4 percentages (from CLASS_NAMES) that add up to 100%
     ])
     return model
 
@@ -125,8 +125,8 @@ train_ds = Load_Split("train", shuffle=True)
 val_ds = Load_Split("val", shuffle=False)
 test_ds = Load_Split("test", shuffle=False)
 
-# prints the layer table (how the model learns)
 model = Build_Model()
+# prints the layer table (how the model learns)
 model.summary()
 
 history = Train(model, train_ds, val_ds)

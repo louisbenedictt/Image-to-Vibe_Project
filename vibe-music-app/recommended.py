@@ -23,7 +23,6 @@ def recommend(vibes, how_many=5):
 
 
 def print_songs(songs):
-#Print the list the same way the original script did.
     if not songs:
         print("No songs for this vibe.")
         return

@@ -41,7 +41,7 @@ def _resize_with_crop(image, target_size=IMAGE_SIZE):  #To perform crop and resi
 
 def prepare_image(image): #Convert a Pillow image into (1, 160, 160, 3) float32.
     fitted = _resize_with_crop(image, IMAGE_SIZE)
-    # No need to rescalling since it has been implemented in Train-model.
+    # No need to rescaling since it has been implemented in train_model.py.
     arr = np.asarray(fitted, dtype=np.float32)
     return np.expand_dims(arr, axis=0)
 

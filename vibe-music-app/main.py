@@ -12,7 +12,7 @@ if not runtime.exists():
 
 import helpers
 
-st.set_page_config(page_title="VibeLens", layout="wide") # knp hrs muncul pertama kali
+st.set_page_config(page_title="VibeLens", layout="wide")
 
 helpers.load_css() # load the css style for the UI
 
